@@ -512,6 +512,27 @@
    "mode": "hybrid",
    "slug": "phone-lanyard-strap",
    "alt": "حزام موبايل للرقبة — إكسسوارات موبايل من متجر wesla"
+  },
+  {
+   "name": "كابل توصيل صوت",
+   "cat": "phone",
+   "sub": "إكسسوارات موبايل",
+   "price_egp": 3766,
+   "price_usd": 69.41,
+   "was_egp": 0,
+   "discount": 0,
+   "rating": 0,
+   "evals": 0,
+   "sold": "",
+   "img": "assets/img/xlr-audio-cable.webp",
+   "sizes": [],
+   "colors": [
+    "أسود"
+   ],
+   "desc": "كابل توصيل صوت بطرفين معدنيين معزول، للاستخدام مع أجهزة الصوت والكاميرات.",
+   "mode": "hybrid",
+   "slug": "xlr-audio-cable",
+   "alt": "كابل توصيل صوت — إكسسوارات موبايل من متجر wesla"
   }
  ],
  "hero": [
