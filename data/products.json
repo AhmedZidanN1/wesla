@@ -436,6 +436,25 @@
    "mode": "hybrid",
    "slug": "damascus-chef-knife",
    "alt": "سكين شيف دمشقي — أدوات مطبخ من متجر wesla"
+  },
+  {
+   "name": "هاون خشبي",
+   "cat": "kitchen",
+   "sub": "أدوات مطبخ",
+   "price_egp": 520,
+   "price_usd": 9.58,
+   "was_egp": 0,
+   "discount": 0,
+   "rating": 0,
+   "evals": 0,
+   "sold": "",
+   "img": "assets/img/wooden-mortar-pestle.webp",
+   "sizes": [],
+   "colors": [],
+   "desc": "هاون ومدق من الخشب لطحن التوابل والأعشاب",
+   "mode": "hybrid",
+   "slug": "wooden-mortar-pestle",
+   "alt": "هاون خشبي — أدوات مطبخ من متجر wesla"
   }
  ],
  "hero": [
