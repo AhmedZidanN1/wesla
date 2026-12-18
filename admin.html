@@ -1,0 +1,110 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>لوحة الطلبات</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--fg:#eef1f5;--muted:#9aa3af;--acc:#c8a45c;--line:#262b34}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}
+main{max-width:900px;margin:0 auto;padding:18px}
+input,textarea,button{font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:#12151b;color:var(--fg);width:100%}
+button{background:var(--acc);color:#1a1a1a;font-weight:800;border:0;cursor:pointer}
+.row{display:grid;gap:9px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px}
+.k{color:var(--muted);font-size:13px}
+.v{font-weight:700}
+.badge{display:inline-block;background:#2a2011;color:var(--acc);border-radius:8px;padding:2px 8px;font-size:12px;margin-inline-start:6px}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;display:inline-block}
+.hide{display:none}
+small{color:var(--muted)}
+</style></head><body>
+<header><h1>لوحة الطلبات — سوق</h1><small id="status">—</small></header>
+<main>
+<div id="login" class="card">
+  <div class="row"><b>ادخل اسم الـtopic</b><small>ده السر اللي بيوصلك منه إشعارات الطلبات على تطبيق ntfy.</small>
+  <input id="topic" placeholder="sooq-xxxxxxxxxx" autocomplete="off"></div>
+  <button id="go">افتح اللوحة</button>
+</div>
+
+<div id="panel" class="hide">
+  <div class="card">
+    <div class="row"><b>جدول أسعار الموردين (اختياري)</b>
+    <small>الصق سطر لكل منتج بالشكل: اسم المنتج , سعر المزود. بيتحفظ على الجهاز ده بس، وبيستخدم لعرض سعر المزود والهامش.</small>
+    <textarea id="costs" rows="5" placeholder="كابل UGREEN UNO PD100W , 373.25"></textarea></div>
+    <button id="saveCosts">احفظ الأسعار</button>
+  </div>
+  <div id="orders"></div>
+</div>
+</main>
+<script>
+(function(){
+  var TKEY='sooq_topic', CKEY='sooq_costs';
+  function $(i){return document.getElementById(i);}
+  var topic=localStorage.getItem(TKEY)||'';
+  function parseCosts(txt){
+    var m={};
+    (txt||'').split(/\n+/).forEach(function(l){
+      var p=l.split(','); if(p.length<2) return;
+      var k=p[0].trim().toLowerCase(), v=parseFloat(p[1].replace(/[^\d.]/g,''));
+      if(k && !isNaN(v)) m[k]=v;
+    });
+    return m;
+  }
+  var costs=parseCosts(localStorage.getItem(CKEY)||'');
+  function fmt(n){ return (n||0).toLocaleString('en-US'); }
+  function money(n){ return fmt(n)+' ج.م'; }
+  function costOf(name){
+    var k=(name||'').trim().toLowerCase();
+    if(costs[k]!=null) return costs[k];
+    for(var key in costs){ if(k.indexOf(key)>=0||key.indexOf(k)>=0) return costs[key]; }
+    return null;
+  }
+  function render(msgs){
+    var el=$('orders');
+    if(!msgs.length){ el.innerHTML='<div class="card"><span class="k">مفيش طلبات في آخر ١٢ ساعة على الـtopic ده.</span></div>'; return; }
+    el.innerHTML=msgs.reverse().map(function(m){
+      var d={}; try{ d=JSON.parse(m.message); }catch(e){ d={product:m.message}; }
+      var c=costOf(d.product);
+      var margin=(c!=null && d.total)? (d.total - c*(d.qty||1)) : null;
+      var when=m.time? new Date(m.time*1000).toLocaleString('ar-EG'):'';
+      return '<div class="card">'+
+        '<div><b>'+esc(d.product||'—')+'</b><span class="badge">'+(d.store||'')+'</span></div>'+
+        '<div class="k">رقم الطلب: <span class="mono">'+esc(d.ref||'—')+'</span> · '+when+'</div>'+
+        '<div>العميل: <b>'+esc(d.name||'—')+'</b> · '+(d.gov?('المحافظة: '+esc(d.gov)):'')+'</div>'+
+        '<div>الكمية: '+(d.qty||1)+' · الإجمالي: <b>'+money(d.total)+'</b></div>'+
+        (c!=null? '<div>سعر المزود: '+money(c)+' · الهامش: <b>'+money(margin)+'</b></div>' :
+                 '<div class="k">سعر المزود مش متسجل — ضيفه في جدول الأسعار فوق.</div>')+
+        '<div class="k">كود المنتج: <span class="mono">'+esc(d.slug||'')+'</span></div>'+
+      '</div>';
+    }).join('');
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function poll(){
+    if(!topic) return;
+    fetch('https://ntfy.sh/'+encodeURIComponent(topic)+'/json?poll=1&since=12h')
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var msgs=txt.split('\n').filter(Boolean).map(function(l){ try{return JSON.parse(l);}catch(e){return null;} })
+          .filter(function(o){ return o && (o.event==='message'); });
+        $('status').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG')+' · '+msgs.length+' طلب';
+        render(msgs);
+      })
+      .catch(function(){ $('status').textContent='مش قادر أوصل لـntfy'; });
+  }
+  function open(){
+    if(!topic) return;
+    $('login').classList.add('hide'); $('panel').classList.remove('hide');
+    $('costs').value=localStorage.getItem(CKEY)||'';
+    poll(); setInterval(poll,20000);
+  }
+  $('go').addEventListener('click', function(){
+    var t=$('topic').value.trim();
+    if(t.length<6){ alert('اكتب اسم الـtopic'); return; }
+    topic=t; localStorage.setItem(TKEY,t); open();
+  });
+  $('saveCosts').addEventListener('click', function(){
+    localStorage.setItem(CKEY,$('costs').value); costs=parseCosts($('costs').value); poll();
+  });
+  if(topic) open();
+})();
+</script></body></html>

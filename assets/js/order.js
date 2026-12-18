@@ -15,6 +15,7 @@
   var wrap = document.createElement('div');
   wrap.id = 'order';
   wrap.style.cssText = 'margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:16px;background:color-mix(in srgb,var(--card) 92%,transparent)';
+  var NTFY='https://ntfy.sh/sooq-v6t9ro9snt';
   var opts = govs.map(function(g){ return '<option>'+g+'</option>'; }).join('');
   var cops = countries.map(function(c){ return '<option>'+c+'</option>'; }).join('');
   var inp = 'padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit';
@@ -87,5 +88,8 @@
     ].filter(Boolean);
     var url='https://wa.me/'+PHONE+'?text='+encodeURIComponent(lines.join('\n'));
     window.open(url,'_blank','noopener');
+    try{ fetch(NTFY,{method:'POST',headers:{'Title':'طلب جديد — '+store,'Tags':'bell','Priority':'high'},
+      body:JSON.stringify({ref:id,store:store,product:name,slug:slug,qty:qn,total:priceNum*qn,gov:g,name:n,at:new Date().toISOString()})}); }catch(e){}
+
   });
 })();

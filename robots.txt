@@ -3,3 +3,4 @@ Allow: /
 Disallow: /panel.html
 
 Sitemap: https://ahmedzidann1.github.io/wesla/sitemap.xml
+Disallow: /admin.html
