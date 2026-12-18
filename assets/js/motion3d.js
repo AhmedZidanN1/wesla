@@ -5,6 +5,7 @@
   style.textContent = [
     '.m3d-logo{display:block;margin:0 auto 6px;color:var(--fg);transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 18px 40px rgba(0,0,0,.5));text-align:center;font-weight:900;line-height:1;font-size:clamp(40px,7vw,96px);letter-spacing:-.02em}',
     '.m3d-logo svg{width:100%;height:auto;display:block}',
+    'section.st-hero{display:none!important}',
     '.hero{perspective:1200px;padding-top:18px}',
     '.hero-inner{align-self:center}',
     '.hero-inner{transform-style:preserve-3d}',
