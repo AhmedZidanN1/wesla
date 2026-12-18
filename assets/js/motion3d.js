@@ -5,6 +5,10 @@
   style.textContent = [
     '.m3d-logo{display:block;margin:0 auto 6px;color:var(--fg);transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 18px 40px rgba(0,0,0,.5));text-align:center;font-weight:900;line-height:1;font-size:clamp(40px,7vw,96px);letter-spacing:-.02em}',
     '.m3d-logo svg{width:100%;height:auto;display:block}',
+    'html,body{overflow-x:hidden}',
+    '.st-decon{height:175vh;overflow:clip}',
+    '.st-pin{padding:0 5vw}',
+    '.st-bands{max-width:100%;margin-inline:auto}',
     'section.st-hero{display:none!important}',
     '.hero{perspective:1200px;padding-top:18px}',
     '.hero-inner{align-self:center}',
