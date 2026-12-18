@@ -3,7 +3,7 @@
   var C = window.STORE || {};
   var style = document.createElement('style');
   style.textContent = [
-    '.m3d-logo{display:block;width:min(58vw,560px);margin:0 auto 10px;color:var(--fg);transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}',
+    '.m3d-logo{display:block;margin:0 auto 6px;color:var(--fg);transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 18px 40px rgba(0,0,0,.5));text-align:center;font-weight:900;line-height:1;font-size:clamp(64px,13vw,168px);letter-spacing:-.02em}',
     '.m3d-logo svg{width:100%;height:auto;display:block}',
     '.hero{perspective:1200px}',
     '.hero-inner{transform-style:preserve-3d}',
@@ -30,7 +30,7 @@
     if (!inner || !C.logo || inner.querySelector('.m3d-logo')) return;
     var d = document.createElement('div');
     d.className = 'm3d-logo';
-    d.innerHTML = C.logo;
+    d.textContent = (C.name || '').trim();
     var h1 = inner.querySelector('h1');
     if (h1) inner.insertBefore(d, h1); else inner.insertBefore(d, inner.firstChild);
     logoEl = d;
